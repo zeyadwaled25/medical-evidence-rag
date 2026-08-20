@@ -1,0 +1,74 @@
+# Medical Evidence RAG — Centralized Configuration
+# Single Source of Truth for Day 2 Frozen Pipeline & Day 3 Preparation
+
+project:
+  name: "medical-evidence-rag"
+  version: "1.0.0"
+  domain: "Adult Primary Hypertension"
+  guidelines:
+    - name: "NICE NG136"
+      organization: "National Institute for Health and Care Excellence (NICE)"
+      title: "Hypertension in adults: diagnosis and management"
+      url: "https://www.nice.org.uk/guidance/ng136"
+    - name: "WHO Hypertension Guideline"
+      organization: "World Health Organization (WHO)"
+      title: "Guideline for the pharmacological treatment of hypertension in adults"
+      url: "https://www.who.int/publications/i/item/9789240033986"
+
+paths:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  reports_dir: "data/processed/reports"
+  eval_file: "eval/retrieval_eval.json"
+  pages_file: "data/processed/pages.jsonl"
+  page_inventory_file: "data/processed/page_inventory.csv"
+  section_segments_file: "data/processed/section_segments.jsonl"
+  chunks_file: "data/processed/chunks.jsonl"
+  embeddings_file: "data/processed/final_embeddings.npz"
+  embedding_metadata_file: "data/processed/final_embedding_metadata.json"
+
+ingestion:
+  scope_config: "configs/scope.yaml"
+  page_scope_config: "configs/page_scope.yaml"
+  chunking:
+    config_name: "K_400_700_800_75"
+    min_tokens: 400
+    target_tokens: 700
+    max_tokens: 800
+    overlap_tokens: 75
+
+embeddings:
+  model_name: "BAAI/bge-m3"
+  dimension: 1024
+  normalize_embeddings: true
+  similarity_metric: "cosine"
+  batch_size: 16
+
+retrieval:
+  dense:
+    top_k: 10
+  bm25:
+    version: 2
+    k1: 1.5
+    b: 0.75
+    title_weight: 0.5
+    top_k: 10
+  rrf:
+    k: 60
+    candidate_top_k: 20
+  reranker:
+    model_name: "BAAI/bge-reranker-v2-m3"
+    metadata_aware: true
+    recommendation_boost: 0.08
+    final_top_k: 5
+    batch_size: 32
+
+evaluation:
+  p3_weight: 0.60
+  p5_weight: 0.40
+  en_weight: 0.50
+  ar_weight: 0.50
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s [%(levelname)s] %(name)s: %(message)s"

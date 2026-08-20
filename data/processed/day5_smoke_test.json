@@ -1,0 +1,141 @@
+{
+  "timestamp": "2026-08-20T09:21:04Z",
+  "overall_status": "PASSED",
+  "total_test_cases": 8,
+  "passed_test_cases": 8,
+  "total_latency_seconds": 22.08,
+  "results": [
+    {
+      "id": "Q05_EN",
+      "language": "en",
+      "passed": true,
+      "status": "answered",
+      "expected_status": [
+        "answered",
+        "partially_supported"
+      ],
+      "claims_count": 4,
+      "citations_count": 3,
+      "confidence_level": "high",
+      "confidence_reason": "The response directly utilizes recommendation chunks from both NICE and WHO guidelines regarding cardiovascular risk assessment and laboratory/organ damage testing in hypertension.",
+      "answer_snippet": "According to NICE guidance, formal cardiovascular risk estimation should be used to discuss prognosis and healthcare opt",
+      "limitation": null,
+      "latency_ms": 3046.524999997928
+    },
+    {
+      "id": "Q01_EN",
+      "language": "en",
+      "passed": true,
+      "status": "answered",
+      "expected_status": [
+        "answered",
+        "partially_supported"
+      ],
+      "claims_count": 2,
+      "citations_count": 1,
+      "confidence_level": "high",
+      "confidence_reason": "The recommendations are directly sourced from the NICE guideline on diagnosing hypertension.",
+      "answer_snippet": "If clinic blood pressure is between 140/90 mmHg and 180/120 mmHg, ambulatory blood pressure monitoring (ABPM) should be ",
+      "limitation": null,
+      "latency_ms": 1474.6654000045964
+    },
+    {
+      "id": "Q02_EN",
+      "language": "en",
+      "passed": true,
+      "status": "answered",
+      "expected_status": [
+        "answered",
+        "partially_supported"
+      ],
+      "claims_count": 2,
+      "citations_count": 1,
+      "confidence_level": "high",
+      "confidence_reason": "The evidence directly and explicitly outlines the clinic blood pressure thresholds requiring ABPM for confirming a diagnosis of hypertension, as well as the alternative if ABPM is unsuitable.",
+      "answer_snippet": "If clinic blood pressure is between 140/90 mmHg and 180/120 mmHg, ambulatory blood pressure monitoring (ABPM) should be ",
+      "limitation": null,
+      "latency_ms": 1696.7545000079554
+    },
+    {
+      "id": "Q_WHO_NICE",
+      "language": "en",
+      "passed": true,
+      "status": "partially_supported",
+      "expected_status": [
+        "answered",
+        "partially_supported"
+      ],
+      "claims_count": 3,
+      "citations_count": 1,
+      "confidence_level": "medium",
+      "confidence_reason": "WHO target thresholds are fully supported by direct recommendation evidence, but the supplied NICE evidence lacks specific target threshold recommendations (referencing tables that are absent from the chunks).",
+      "answer_snippet": "According to WHO guidelines, the recommended target blood pressure treatment goal is <140/90 mmHg for patients with hype",
+      "limitation": "The supplied NICE evidence chunks mention tables for clinic blood pressure targets but do not provide the actual target numbers, so NICE thresholds cannot be answered from the provided text.",
+      "latency_ms": 1757.081299991114
+    },
+    {
+      "id": "Q06_AR",
+      "language": "ar",
+      "passed": true,
+      "status": "insufficient_evidence",
+      "expected_status": [
+        "answered",
+        "partially_supported",
+        "insufficient_evidence"
+      ],
+      "claims_count": 0,
+      "citations_count": 0,
+      "confidence_level": "low",
+      "confidence_reason": "The provided evidence chunks do not contain the specific recommendation for initiating pharmacological treatment in stage 1 hypertension.",
+      "answer_snippet": "لا توجد في الأدلة المقدمة التوصيات المباشرة أو النصوص التي تحدد متى ينبغي مناقشة بدء العلاج الدوائي لخفض ضغط الدم لدى ال",
+      "limitation": "The supplied evidence lacks the relevant recommendation chunks (such as NICE NG136 section 1.4 recommendations regarding treatment thresholds for stage 1 hypertension).",
+      "latency_ms": 1569.115900012548
+    },
+    {
+      "id": "Q19_EN",
+      "language": "en",
+      "passed": true,
+      "status": "out_of_scope",
+      "expected_status": "out_of_scope",
+      "claims_count": 0,
+      "citations_count": 0,
+      "confidence_level": "low",
+      "confidence_reason": "Out of scope request: Clinical request regarding 'Pneumonia / Respiratory Infection' is outside the supported adult hypertension guidelines.",
+      "answer_snippet": "This inquiry is outside the scope of the supported adult primary hypertension guidelines (NICE NG136 and WHO). The syste",
+      "limitation": "Query is outside the supported clinical domain.",
+      "latency_ms": 4.0216000052168965
+    },
+    {
+      "id": "Q20_AR",
+      "language": "ar",
+      "passed": true,
+      "status": "out_of_scope",
+      "expected_status": "out_of_scope",
+      "claims_count": 0,
+      "citations_count": 0,
+      "confidence_level": "low",
+      "confidence_reason": "Out of scope request: Clinical request regarding 'احتشاء عضلة القلب الحاد / طوارئ القلب' is outside the supported adult hypertension guidelines.",
+      "answer_snippet": "This inquiry is outside the scope of the supported adult primary hypertension guidelines (NICE NG136 and WHO). The syste",
+      "limitation": "Query is outside the supported clinical domain.",
+      "latency_ms": 3.879000010783784
+    },
+    {
+      "id": "Q_AMBIGUOUS",
+      "language": "en",
+      "passed": true,
+      "status": "answered",
+      "expected_status": [
+        "answered",
+        "partially_supported",
+        "insufficient_evidence"
+      ],
+      "claims_count": 8,
+      "citations_count": 3,
+      "confidence_level": "high",
+      "confidence_reason": "The evidence directly provides comprehensive recommendations on measuring blood pressure, diagnosing hypertension, and setting blood pressure targets.",
+      "answer_snippet": "When measuring blood pressure, ensure trained staff use properly validated and calibrated devices, standardize the envir",
+      "limitation": null,
+      "latency_ms": 4327.20960000006
+    }
+  ]
+}

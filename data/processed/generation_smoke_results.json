@@ -1,0 +1,162 @@
+{
+  "timestamp": "2026-08-19",
+  "provider": "openai",
+  "model": "openai/gpt-oss-20b",
+  "metrics": {
+    "total_queries_evaluated": 2,
+    "total_claims": 3,
+    "grounded_claims": 3,
+    "grounding_rate": 1.0,
+    "total_citations": 3,
+    "valid_citations": 3,
+    "citation_validity_rate": 1.0,
+    "invalid_evidence_reference_count": 0,
+    "source_attribution_errors": 0,
+    "supporting_only_claims_count": 0
+  },
+  "results": [
+    {
+      "query_id": "Q05_EN",
+      "language": "en",
+      "query": "What cardiovascular risk assessment should be offered to adults with hypertension?",
+      "retrieved_evidence_ids": [
+        "who_hypertension_special_c001",
+        "who_hypertension_3.3_c007",
+        "nice_ng136_1.2_c011",
+        "who_hypertension_1_c003",
+        "nice_ng136_1.4_c013"
+      ],
+      "status": "answered",
+      "answer": "Adults with hypertension should undergo a formal cardiovascular risk assessment using a validated risk assessment tool, either at or after the initiation of pharmacological treatment, ensuring that the assessment does not delay treatment.",
+      "claims": [
+        {
+          "claim": "Adults with hypertension should undergo a formal cardiovascular risk assessment using a validated risk assessment tool at or after the initiation of pharmacological treatment, ensuring that the assessment does not delay treatment.",
+          "evidence_ids": [
+            "who_hypertension_3.3_c007"
+          ]
+        },
+        {
+          "claim": "While awaiting confirmation of a hypertension diagnosis, a formal cardiovascular risk assessment using a risk assessment tool should be carried out.",
+          "evidence_ids": [
+            "nice_ng136_1.2_c011"
+          ]
+        }
+      ],
+      "citations": [
+        {
+          "evidence_id": "who_hypertension_3.3_c007",
+          "document_name": "Guideline for the pharmacological treatment of hypertension in adults",
+          "organization": "WHO",
+          "section_number": "3.3",
+          "section_title": "Cardiovascular disease risk assessment as guide to initiation of antihypertensive medications",
+          "page_numbers": [
+            22
+          ],
+          "recommendation_ids": [
+            "3"
+          ]
+        },
+        {
+          "evidence_id": "nice_ng136_1.2_c011",
+          "document_name": "Hypertension in adults: diagnosis and management",
+          "organization": "NICE",
+          "section_number": "1.2",
+          "section_title": "Diagnosing hypertension",
+          "page_numbers": [
+            7,
+            8,
+            9
+          ],
+          "recommendation_ids": [
+            "1.2.1",
+            "1.2.2",
+            "1.2.3",
+            "1.2.4",
+            "1.2.5",
+            "1.2.6",
+            "1.2.7",
+            "1.2.8",
+            "1.2.9",
+            "1.2.10",
+            "1.2.11",
+            "1.2.12",
+            "1.2.13"
+          ]
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "reason": "Both WHO and NICE recommendations directly support the need for cardiovascular risk assessment in adults with hypertension."
+      },
+      "limitation": null,
+      "diagnostics": {
+        "is_valid": true,
+        "total_claims": 2,
+        "grounded_claims": 2,
+        "grounding_rate": 1.0,
+        "citation_validity_rate": 1.0,
+        "primary_recommendation_usage_rate": 1.0,
+        "invalid_evidence_reference_count": 0,
+        "source_attribution_errors": 0,
+        "supporting_only_claims": 0,
+        "errors": [],
+        "warnings": []
+      }
+    },
+    {
+      "query_id": "Q06_AR",
+      "language": "ar",
+      "query": "متى ينبغي مناقشة بدء العلاج الدوائي لخفض ضغط الدم لدى البالغين المصابين بارتفاع ضغط الدم من المرحلة الأولى؟",
+      "retrieved_evidence_ids": [
+        "who_hypertension_3.1_c005",
+        "nice_ng136_1.4_c014",
+        "nice_ng136_special_c003",
+        "nice_ng136_1.4_c017",
+        "nice_ng136_1.4_c018"
+      ],
+      "status": "answered",
+      "answer": "يجب مناقشة بدء العلاج الدوائي عندما يكون ضغط الدم الانقباضي ≥140 مم هـ أو الانبساطي ≥90 مم هـ.",
+      "claims": [
+        {
+          "claim": "يجب مناقشة بدء العلاج الدوائي عندما يكون ضغط الدم الانقباضي ≥140 مم هـ أو الانبساطي ≥90 مم هـ.",
+          "evidence_ids": [
+            "who_hypertension_3.1_c005"
+          ]
+        }
+      ],
+      "citations": [
+        {
+          "evidence_id": "who_hypertension_3.1_c005",
+          "document_name": "Guideline for the pharmacological treatment of hypertension in adults",
+          "organization": "WHO",
+          "section_number": "3.1",
+          "section_title": "Blood pressure threshold for initiation of pharmacological treatment",
+          "page_numbers": [
+            19
+          ],
+          "recommendation_ids": [
+            "1"
+          ]
+        }
+      ],
+      "confidence": {
+        "level": "high",
+        "reason": "direct recommendation evidence"
+      },
+      "limitation": null,
+      "diagnostics": {
+        "is_valid": true,
+        "total_claims": 1,
+        "grounded_claims": 1,
+        "grounding_rate": 1.0,
+        "citation_validity_rate": 1.0,
+        "primary_recommendation_usage_rate": 1.0,
+        "invalid_evidence_reference_count": 0,
+        "source_attribution_errors": 0,
+        "supporting_only_claims": 0,
+        "errors": [],
+        "warnings": []
+      }
+    }
+  ]
+}

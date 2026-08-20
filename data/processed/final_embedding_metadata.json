@@ -1,0 +1,8 @@
+{
+  "model_name": "BAAI/bge-m3",
+  "embedding_dimension": 1024,
+  "num_chunks": 35,
+  "normalized": true,
+  "similarity": "cosine",
+  "source_chunks": "data\\processed\\chunks.jsonl"
+}

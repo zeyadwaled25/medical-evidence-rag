@@ -1,0 +1,86 @@
+{
+  "timestamp": "2026-08-20T09:22:51Z",
+  "overall_status": "PASSED",
+  "results": [
+    {
+      "query_id": "Q05_EN",
+      "language": "en",
+      "runs": 3,
+      "structural_deterministic": true,
+      "retrieval_deterministic": true,
+      "status_deterministic": true,
+      "confidence_deterministic": true,
+      "citations_valid_and_derived": true,
+      "citations_exact_match": false,
+      "prose_exact_match": false,
+      "statuses": [
+        "answered",
+        "answered",
+        "answered"
+      ],
+      "citation_ids_history": [
+        [
+          "nice_ng136_1.3_c012"
+        ],
+        [
+          "nice_ng136_1.3_c012"
+        ],
+        [
+          "nice_ng136_1.3_c012",
+          "who_hypertension_3.3_c007",
+          "who_hypertension_3.2_c006"
+        ]
+      ],
+      "avg_latency_ms": 2242.2,
+      "passed": true
+    },
+    {
+      "query_id": "Q06_AR",
+      "language": "ar",
+      "runs": 3,
+      "structural_deterministic": true,
+      "retrieval_deterministic": true,
+      "status_deterministic": true,
+      "confidence_deterministic": true,
+      "citations_valid_and_derived": true,
+      "citations_exact_match": true,
+      "prose_exact_match": false,
+      "statuses": [
+        "insufficient_evidence",
+        "insufficient_evidence",
+        "insufficient_evidence"
+      ],
+      "citation_ids_history": [
+        [],
+        [],
+        []
+      ],
+      "avg_latency_ms": 1472.0,
+      "passed": true
+    },
+    {
+      "query_id": "Q19_EN",
+      "language": "en",
+      "runs": 3,
+      "structural_deterministic": true,
+      "retrieval_deterministic": true,
+      "status_deterministic": true,
+      "confidence_deterministic": true,
+      "citations_valid_and_derived": true,
+      "citations_exact_match": true,
+      "prose_exact_match": true,
+      "statuses": [
+        "out_of_scope",
+        "out_of_scope",
+        "out_of_scope"
+      ],
+      "citation_ids_history": [
+        [],
+        [],
+        []
+      ],
+      "avg_latency_ms": 1.5,
+      "passed": true
+    }
+  ]
+}

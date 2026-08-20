@@ -1,0 +1,193 @@
+{
+  "timestamp": "2026-08-20T09:21:04Z",
+  "overall_status": "PASSED",
+  "total_queries": 8,
+  "repetitions_per_query": 1,
+  "total_duration_seconds": 22.08,
+  "queries": [
+    {
+      "query_id": "Q05_EN",
+      "language": "en",
+      "runs": 1,
+      "statuses": [
+        "answered"
+      ],
+      "statuses_stable": true,
+      "claims_count_history": [
+        4
+      ],
+      "citations_count_history": [
+        3
+      ],
+      "confidence_levels": [
+        "high"
+      ],
+      "confidence_stable": true,
+      "latencies_ms": [
+        3046.5
+      ],
+      "avg_latency_ms": 3046.5
+    },
+    {
+      "query_id": "Q01_EN",
+      "language": "en",
+      "runs": 1,
+      "statuses": [
+        "answered"
+      ],
+      "statuses_stable": true,
+      "claims_count_history": [
+        2
+      ],
+      "citations_count_history": [
+        1
+      ],
+      "confidence_levels": [
+        "high"
+      ],
+      "confidence_stable": true,
+      "latencies_ms": [
+        1474.7
+      ],
+      "avg_latency_ms": 1474.7
+    },
+    {
+      "query_id": "Q02_EN",
+      "language": "en",
+      "runs": 1,
+      "statuses": [
+        "answered"
+      ],
+      "statuses_stable": true,
+      "claims_count_history": [
+        2
+      ],
+      "citations_count_history": [
+        1
+      ],
+      "confidence_levels": [
+        "high"
+      ],
+      "confidence_stable": true,
+      "latencies_ms": [
+        1696.8
+      ],
+      "avg_latency_ms": 1696.8
+    },
+    {
+      "query_id": "Q_WHO_NICE",
+      "language": "en",
+      "runs": 1,
+      "statuses": [
+        "partially_supported"
+      ],
+      "statuses_stable": true,
+      "claims_count_history": [
+        3
+      ],
+      "citations_count_history": [
+        1
+      ],
+      "confidence_levels": [
+        "medium"
+      ],
+      "confidence_stable": true,
+      "latencies_ms": [
+        1757.1
+      ],
+      "avg_latency_ms": 1757.1
+    },
+    {
+      "query_id": "Q06_AR",
+      "language": "ar",
+      "runs": 1,
+      "statuses": [
+        "insufficient_evidence"
+      ],
+      "statuses_stable": true,
+      "claims_count_history": [
+        0
+      ],
+      "citations_count_history": [
+        0
+      ],
+      "confidence_levels": [
+        "low"
+      ],
+      "confidence_stable": true,
+      "latencies_ms": [
+        1569.1
+      ],
+      "avg_latency_ms": 1569.1
+    },
+    {
+      "query_id": "Q19_EN",
+      "language": "en",
+      "runs": 1,
+      "statuses": [
+        "out_of_scope"
+      ],
+      "statuses_stable": true,
+      "claims_count_history": [
+        0
+      ],
+      "citations_count_history": [
+        0
+      ],
+      "confidence_levels": [
+        "low"
+      ],
+      "confidence_stable": true,
+      "latencies_ms": [
+        4.0
+      ],
+      "avg_latency_ms": 4.0
+    },
+    {
+      "query_id": "Q20_AR",
+      "language": "ar",
+      "runs": 1,
+      "statuses": [
+        "out_of_scope"
+      ],
+      "statuses_stable": true,
+      "claims_count_history": [
+        0
+      ],
+      "citations_count_history": [
+        0
+      ],
+      "confidence_levels": [
+        "low"
+      ],
+      "confidence_stable": true,
+      "latencies_ms": [
+        3.9
+      ],
+      "avg_latency_ms": 3.9
+    },
+    {
+      "query_id": "Q_AMBIGUOUS",
+      "language": "en",
+      "runs": 1,
+      "statuses": [
+        "answered"
+      ],
+      "statuses_stable": true,
+      "claims_count_history": [
+        8
+      ],
+      "citations_count_history": [
+        3
+      ],
+      "confidence_levels": [
+        "high"
+      ],
+      "confidence_stable": true,
+      "latencies_ms": [
+        4327.2
+      ],
+      "avg_latency_ms": 4327.2
+    }
+  ]
+}
