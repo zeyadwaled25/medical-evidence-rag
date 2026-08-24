@@ -1,9 +1,9 @@
 {
-  "timestamp": "2026-08-20T09:21:04Z",
+  "timestamp": "2026-08-24T11:23:23Z",
   "overall_status": "PASSED",
   "total_queries": 8,
   "repetitions_per_query": 1,
-  "total_duration_seconds": 22.08,
+  "total_duration_seconds": 18.52,
   "queries": [
     {
       "query_id": "Q05_EN",
@@ -17,16 +17,16 @@
         4
       ],
       "citations_count_history": [
-        3
+        1
       ],
       "confidence_levels": [
         "high"
       ],
       "confidence_stable": true,
       "latencies_ms": [
-        3046.5
+        2304.9
       ],
-      "avg_latency_ms": 3046.5
+      "avg_latency_ms": 2304.9
     },
     {
       "query_id": "Q01_EN",
@@ -47,9 +47,9 @@
       ],
       "confidence_stable": true,
       "latencies_ms": [
-        1474.7
+        1380.8
       ],
-      "avg_latency_ms": 1474.7
+      "avg_latency_ms": 1380.8
     },
     {
       "query_id": "Q02_EN",
@@ -70,16 +70,16 @@
       ],
       "confidence_stable": true,
       "latencies_ms": [
-        1696.8
+        1322.2
       ],
-      "avg_latency_ms": 1696.8
+      "avg_latency_ms": 1322.2
     },
     {
       "query_id": "Q_WHO_NICE",
       "language": "en",
       "runs": 1,
       "statuses": [
-        "partially_supported"
+        "answered"
       ],
       "statuses_stable": true,
       "claims_count_history": [
@@ -89,13 +89,13 @@
         1
       ],
       "confidence_levels": [
-        "medium"
+        "high"
       ],
       "confidence_stable": true,
       "latencies_ms": [
-        1757.1
+        1691.1
       ],
-      "avg_latency_ms": 1757.1
+      "avg_latency_ms": 1691.1
     },
     {
       "query_id": "Q06_AR",
@@ -116,9 +116,9 @@
       ],
       "confidence_stable": true,
       "latencies_ms": [
-        1569.1
+        1438.3
       ],
-      "avg_latency_ms": 1569.1
+      "avg_latency_ms": 1438.3
     },
     {
       "query_id": "Q19_EN",
@@ -139,9 +139,9 @@
       ],
       "confidence_stable": true,
       "latencies_ms": [
-        4.0
+        3.9
       ],
-      "avg_latency_ms": 4.0
+      "avg_latency_ms": 3.9
     },
     {
       "query_id": "Q20_AR",
@@ -175,19 +175,19 @@
       ],
       "statuses_stable": true,
       "claims_count_history": [
-        8
+        4
       ],
       "citations_count_history": [
-        3
+        4
       ],
       "confidence_levels": [
-        "high"
+        "medium"
       ],
       "confidence_stable": true,
       "latencies_ms": [
-        4327.2
+        2144.7
       ],
-      "avg_latency_ms": 4327.2
+      "avg_latency_ms": 2144.7
     }
   ]
 }

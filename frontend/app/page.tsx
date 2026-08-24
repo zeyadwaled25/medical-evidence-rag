@@ -39,6 +39,7 @@ export default function HomePage() {
     inFlightQueryRef.current = cleanText;
 
     setIsLoading(true);
+    setResponse(null);
     setError(null);
     setSelectedEvidenceId(null);
     setLastQuery(cleanText);

@@ -31,6 +31,24 @@ export const AnswerCard: React.FC<AnswerCardProps> = ({
     "network_error",
   ].includes(response.status);
 
+  const getOperationalErrorMessage = (status: string, answerText?: string | null): string => {
+    if (answerText && answerText.trim() && !answerText.includes("Traceback")) {
+      return answerText;
+    }
+    switch (status) {
+      case "generation_error":
+        return "Generation service failed before a validated clinical answer could be produced.";
+      case "request_timeout":
+        return "Request timed out before a validated response was produced.";
+      case "service_not_ready":
+        return "Service components or data artifacts are not fully initialized.";
+      case "network_error":
+        return "Unable to reach the clinical API server. Please verify your connection.";
+      default:
+        return "An operational service error occurred while processing your request.";
+    }
+  };
+
   return (
     <div className="glass-card answer-card">
       <div className="answer-header">
@@ -58,7 +76,7 @@ export const AnswerCard: React.FC<AnswerCardProps> = ({
               <span>Operational Service Notice:</span>
             </div>
             <p style={{ color: "#fecdd3", fontSize: "0.92rem", lineHeight: 1.5 }}>
-              {response.answer || "Unable to generate a validated response right now. The evidence retrieval service completed, but the generation provider did not return a valid response."}
+              {getOperationalErrorMessage(response.status, response.answer)}
             </p>
             {onRetry && (
               <button

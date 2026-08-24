@@ -403,13 +403,13 @@ class OpenAIGroundedGenerator:
                 logger.error("Regeneration attempt failed: %s", regen_exc)
                 if not data:
                     data = {
-                        "status": AnswerStatus.INSUFFICIENT_EVIDENCE.value,
-                        "answer": "Unable to synthesize a validated answer from the evidence.",
+                        "status": AnswerStatus.GENERATION_ERROR.value,
+                        "answer": "Generation service failed before a validated clinical answer could be produced.",
                         "confidence": {
                             "level": ConfidenceLevel.LOW.value,
                             "reason": f"Generation error: {regen_exc}",
                         },
-                        "limitation": "Generation validation failed.",
+                        "limitation": "Generation service failed after retry.",
                     }
                     claims = []
                     diagnostics = validate_generated_claims([], evidence_pack)
@@ -453,6 +453,8 @@ class OpenAIGroundedGenerator:
                 reasons_to_downgrade = []
                 if retrieval_conf.level == RetrievalConfidenceLevel.LOW:
                     reasons_to_downgrade.append("Weak retrieval confidence")
+                if risk_assessment.risk_class == InputRiskClass.AMBIGUOUS:
+                    reasons_to_downgrade.append("Ambiguous or broad inquiry without specific clinical context")
                 if diagnostics and not diagnostics.is_valid:
                     reasons_to_downgrade.append(f"Grounding validation errors ({len(diagnostics.errors)})")
                 if support_result and support_result.status != ClaimSupportStatus.SUPPORTED:

@@ -8,6 +8,15 @@ torch>=2.2.0
 sentence-transformers>=3.0.0
 transformers>=4.40.0
 
+# LLM Generation (OpenAI-compatible API)
+openai>=1.30.0
+python-dotenv>=1.0.0
+
+# API Framework
+fastapi>=0.110.0
+uvicorn>=0.29.0
+httpx>=0.27.0
+
 # Configuration & Quality
 pydantic>=2.7.0
 pydantic-settings>=2.2.0

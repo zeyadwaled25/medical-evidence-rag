@@ -1,17 +1,17 @@
-# Medical Evidence RAG — Deployment & Operations Guide
+# Medical Evidence RAG — Local Execution & Operations Guide
 
-This guide details containerization, local execution, and production deployment for the **Medical Evidence RAG** system.
+This guide details local setup, service execution, environment configuration, and verification for the **Medical Evidence RAG** system.
 
 ---
 
-## 1. Deployment Architecture
+## 1. System Architecture
 
 ```mermaid
 graph TD
-    Client["Clinical Web Browser"] -->|Port 3000| Frontend["Next.js Container<br/>(Standalone Node.js Runtime)"]
-    Frontend -->|Port 8000 REST| Backend["FastAPI Backend Container<br/>(Python 3.11-slim + Uvicorn)"]
-    Backend --> Data["Official Artifacts Volume<br/>(chunks.jsonl, final_embeddings.npz)"]
-    Backend --> OpenRouter["OpenRouter / LLM Provider<br/>(HTTPS API)"]
+    Client["Clinical Web Browser"] -->|Port 3000| Frontend["Next.js Application<br/>(Node.js Runtime)"]
+    Frontend -->|Port 8000 REST| Backend["FastAPI Backend<br/>(Python + Uvicorn)"]
+    Backend --> Data["Official Artifacts<br/>(chunks.jsonl, final_embeddings.npz)"]
+    Backend --> LLM["Google Gemini via OpenAI Protocol<br/>(gemini-3.5-flash-lite)"]
 ```
 
 ---
@@ -21,16 +21,18 @@ graph TD
 Create a `.env` file in the project root based on `.env.example`:
 
 ```bash
-# Core API Keys
-OPENAI_API_KEY=sk-or-v1-your-api-key-here
-OPENAI_BASE_URL=https://openrouter.ai/api/v1
-GENERATION_MODEL=gpt-5.6-luna
+# Core API Keys (Gemini OpenAI Compatible Endpoint)
+OPENAI_API_KEY=your-api-key-here
+OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+GENERATION_MODEL=gemini-3.5-flash-lite
+GENERATION_SEED=42
+LLM_TIMEOUT=30.0
 
 # FastAPI Backend Settings
 API_HOST=0.0.0.0
 API_PORT=8000
 FRONTEND_ORIGIN=http://localhost:3000
-REQUEST_TIMEOUT=30.0
+REQUEST_TIMEOUT=60.0
 MAX_QUERY_LENGTH=1000
 LOG_LEVEL=INFO
 
@@ -40,38 +42,14 @@ NEXT_PUBLIC_API_URL=http://localhost:8000
 
 ---
 
-## 3. Docker Compose Deployment (Recommended)
+## 3. Local Native Execution
 
-### Starting the Stack
-```bash
-docker compose up --build -d
-```
-
-### Checking Service Logs
-```bash
-# Backend logs
-docker compose logs -f backend
-
-# Frontend logs
-docker compose logs -f frontend
-```
-
-### Stopping the Stack
-```bash
-docker compose down
-```
-
----
-
-## 4. Local Native Execution (Without Docker)
-
-### Step 1: Initialize Virtual Environment & Install Dependencies
+### Step 1: Virtual Environment & Python Dependencies
 ```bash
 # In project root
 python -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pip install fastapi uvicorn httpx
 ```
 
 ### Step 2: Start FastAPI Backend
@@ -80,7 +58,7 @@ uvicorn api.main:app --host 0.0.0.0 --port 8000
 ```
 Backend will be available at `http://localhost:8000`. Swagger API documentation is available at `http://localhost:8000/docs`.
 
-### Step 3: Start Next.js Frontend
+### Step 3: Start Next.js Frontend (in a separate terminal)
 ```bash
 cd frontend
 npm install
@@ -88,13 +66,32 @@ npm run dev
 ```
 Frontend will be available at `http://localhost:3000`.
 
+To build and run the production frontend bundle locally:
+```bash
+cd frontend
+npm run build
+npm start
+```
+
 ---
 
-## 5. Verification & Smoke Testing
+## 4. Verification & Smoke Testing
 
-Run the automated end-to-end smoke test to verify all endpoints and the live pipeline:
+Verify the system status, artifacts, and run the automated test suite:
 
 ```bash
+# Check system status and artifacts
+python -m scripts.pipeline status
+
+# Validate all chunks, embeddings, and metadata
+python -m scripts.pipeline validate
+
+# Run complete test suite
+pytest -v
+
+# Run determinism audit
+python -m scripts.test_determinism
+
+# Run end-to-end API smoke test (with backend running)
 python -m scripts.pipeline api-smoke
 ```
-Results are saved to `data/processed/day5_smoke_test.json`.

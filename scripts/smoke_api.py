@@ -19,7 +19,8 @@ from httpx import ASGITransport
 from api.main import create_app
 from src.config.settings import get_settings
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+import sys
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", stream=sys.stdout)
 logger = logging.getLogger("smoke_api")
 
 
@@ -268,8 +269,8 @@ async def run_smoke_tests(base_url: str | None = None, repetitions: int = 1) -> 
     }
 
     # Save day5_smoke_test.json and day5_stability_smoke.json
-    output_path = settings.paths.processed_dir / "day5_smoke_test.json"
-    stability_path = settings.paths.processed_dir / "day5_stability_smoke.json"
+    output_path = settings.paths.reports_dir / "day5_smoke_test.json"
+    stability_path = settings.paths.reports_dir / "day5_stability_smoke.json"
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     with open(output_path, "w", encoding="utf-8") as f:

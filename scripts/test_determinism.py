@@ -20,7 +20,7 @@ from src.generation import OpenAIGroundedGenerator
 from src.retrieval.service import EvidenceRetriever
 from src.safety import assess_retrieval_confidence
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", stream=sys.stdout)
 logger = logging.getLogger("test_determinism")
 
 TEST_QUERIES = [
@@ -163,7 +163,8 @@ def run_determinism_audit(reps: int = 3) -> bool:
     logger.info("=" * 80)
 
     # Save report
-    out_file = settings.paths.processed_dir / "determinism_report.json"
+    out_file = settings.paths.reports_dir / "determinism_report.json"
+    out_file.parent.mkdir(parents=True, exist_ok=True)
     with open(out_file, "w", encoding="utf-8") as f:
         json.dump(
             {
