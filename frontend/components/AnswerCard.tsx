@@ -6,6 +6,8 @@ import { QueryResponse } from "../types";
 import { StatusBadge } from "./StatusBadge";
 import { ConfidenceBadge } from "./ConfidenceBadge";
 import { ClaimsList } from "./ClaimsList";
+import { WhyThisAnswer } from "./WhyThisAnswer";
+import { SystemInsight } from "./SystemInsight";
 
 interface AnswerCardProps {
   response: QueryResponse;
@@ -107,12 +109,19 @@ export const AnswerCard: React.FC<AnswerCardProps> = ({
             </div>
           )}
 
+          {/* Why This Answer - Provenance Breakdown */}
+          <WhyThisAnswer response={response} isArabic={isArabic} />
+
+          {/* Claims List */}
           <ClaimsList
             claims={response.claims}
             onSelectEvidence={onSelectEvidence}
             selectedEvidenceId={selectedEvidenceId}
             isArabic={isArabic}
           />
+
+          {/* System Insight - Real Trace & Metrics */}
+          <SystemInsight response={response} isArabic={isArabic} />
         </>
       )}
     </div>

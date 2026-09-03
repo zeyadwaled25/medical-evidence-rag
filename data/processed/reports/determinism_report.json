@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-08-24T11:22:51Z",
+  "timestamp": "2026-09-03T20:11:08Z",
   "overall_status": "PASSED",
   "results": [
     {
@@ -11,7 +11,7 @@
       "status_deterministic": true,
       "confidence_deterministic": true,
       "citations_valid_and_derived": true,
-      "citations_exact_match": true,
+      "citations_exact_match": false,
       "prose_exact_match": false,
       "statuses": [
         "answered",
@@ -23,13 +23,15 @@
           "nice_ng136_1.3_c012"
         ],
         [
-          "nice_ng136_1.3_c012"
+          "nice_ng136_1.3_c012",
+          "who_hypertension_3.3_c007",
+          "who_hypertension_3.2_c006"
         ],
         [
           "nice_ng136_1.3_c012"
         ]
       ],
-      "avg_latency_ms": 1836.8,
+      "avg_latency_ms": 2098.3,
       "passed": true
     },
     {
@@ -53,7 +55,7 @@
         [],
         []
       ],
-      "avg_latency_ms": 1230.2,
+      "avg_latency_ms": 1347.6,
       "passed": true
     },
     {
@@ -77,7 +79,7 @@
         [],
         []
       ],
-      "avg_latency_ms": 1.4,
+      "avg_latency_ms": 1.3,
       "passed": true
     }
   ]

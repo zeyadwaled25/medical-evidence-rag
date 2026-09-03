@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Header } from "../components/Header";
 import { QueryInput } from "../components/QueryInput";
+import { PipelineVisualizer } from "../components/PipelineVisualizer";
 import { AnswerCard } from "../components/AnswerCard";
 import { EvidencePanel } from "../components/EvidencePanel";
 import { queryMedicalEvidence, ApiClientError } from "../lib/api";
@@ -19,6 +20,11 @@ export default function HomePage() {
 
   const abortControllerRef = React.useRef<AbortController | null>(null);
   const inFlightQueryRef = React.useRef<string | null>(null);
+
+  const isArabic = Boolean(
+    (response?.answer && /[\u0600-\u06FF]/.test(response.answer)) ||
+    (lastQuery && /[\u0600-\u06FF]/.test(lastQuery))
+  );
 
   const handleQuerySubmit = async (queryText: string) => {
     const cleanText = queryText.trim();
@@ -43,15 +49,18 @@ export default function HomePage() {
     setError(null);
     setSelectedEvidenceId(null);
     setLastQuery(cleanText);
-    setLoadingStage("Retrieving clinical evidence...");
+    setLoadingStage("Evaluating scope & safety guardrails...");
 
     // Staged progress timers for user feedback
     const stageTimer1 = setTimeout(() => {
-      setLoadingStage("Generating grounded answer...");
-    }, 2000);
+      setLoadingStage("Retrieving clinical evidence...");
+    }, 800);
     const stageTimer2 = setTimeout(() => {
+      setLoadingStage("Generating grounded answer...");
+    }, 2400);
+    const stageTimer3 = setTimeout(() => {
       setLoadingStage("Verifying citations & safety guardrails...");
-    }, 8000);
+    }, 8500);
 
     try {
       const result = await queryMedicalEvidence(cleanText, undefined, controller.signal);
@@ -69,6 +78,7 @@ export default function HomePage() {
     } finally {
       clearTimeout(stageTimer1);
       clearTimeout(stageTimer2);
+      clearTimeout(stageTimer3);
       setIsLoading(false);
       inFlightQueryRef.current = null;
     }
@@ -88,6 +98,19 @@ export default function HomePage() {
 
       <main className="container" style={{ flex: 1 }}>
         <QueryInput onSubmit={handleQuerySubmit} isLoading={isLoading} loadingStage={loadingStage} />
+
+        {/* Live Pipeline Visualizer - Active during request and confirmed upon response */}
+        {(isLoading || response?.trace) && (
+          <div style={{ marginBottom: "2rem" }}>
+            <PipelineVisualizer
+              isLoading={isLoading}
+              loadingStage={loadingStage}
+              trace={response?.trace}
+              status={response?.status}
+              isArabic={isArabic}
+            />
+          </div>
+        )}
 
         {error && (
           <div

@@ -1,6 +1,6 @@
 # Final Submission & Release Gate Checklist — Medical Evidence RAG
 
-**Date of Release Audit:** 2026-08-24  
+**Date of Release Audit:** 2026-09-03  
 **Release Version:** v1.0.0 (Final Non-Docker Submission)  
 
 ---
@@ -79,6 +79,7 @@
 
 - [x] `README.md` — Authoritative single source of truth (quickstart, architecture, CLI commands)
 - [x] `docs/final_release_report.md` — Comprehensive release report
+- [x] `docs/final_acceptance_report.md` — Full acceptance testing results
 - [x] `docs/final_demo_script.md` — Live demonstration script
 - [x] `docs/final_submission_checklist.md` — This verified checklist
 - [x] `docs/final_repository_audit.md` — File-by-file repository inventory

@@ -2,7 +2,7 @@
 
 **Duration:** 3–5 minutes  
 **Prerequisites:** Backend running on port 8000, Frontend running on port 3000  
-**Date:** 2026-08-24  
+**Date:** 2026-09-03  
 
 ---
 

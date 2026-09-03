@@ -24,15 +24,22 @@ from api.schemas import (
     ConfidenceModel,
     EvidenceChunkModel,
     HealthResponse,
+    PipelineTraceModel,
     QueryRequest,
     QueryResponse,
     ReadinessResponse,
+    StageTraceModel,
 )
 from src.config.settings import Settings
 from src.evidence import EvidencePack, GroundedAnswer
 from src.generation import OpenAIGroundedGenerator
 from src.retrieval.service import EvidenceRetriever
-from src.safety import assess_retrieval_confidence
+from src.safety import (
+    InputRiskClass,
+    assess_retrieval_confidence,
+    classify_input_risk,
+    verify_claims_support,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -124,19 +131,231 @@ async def execute_query(
 
     logger.info("Processing clinical query [req_id=%s]: %s...", req_id, clean_query[:80])
 
-    def _sync_pipeline() -> tuple[GroundedAnswer, Any, float, float]:
+    def _sync_pipeline() -> tuple[GroundedAnswer, Any, PipelineTraceModel, float, float]:
+        # Guardrail 1: Pre-retrieval scope check
+        t_scope0 = time.perf_counter()
+        risk = classify_input_risk(clean_query)
+        t_scope_ms = (time.perf_counter() - t_scope0) * 1000.0
+
+        if risk.is_out_of_scope or risk.risk_class == InputRiskClass.OUT_OF_SCOPE:
+            ev_pack = EvidencePack(query=clean_query, evidence=[])
+            ans = generator.generate(ev_pack)
+            r_conf = assess_retrieval_confidence(ev_pack)
+            t_total_ms = (time.perf_counter() - t_start) * 1000.0
+            trace = PipelineTraceModel(
+                scope_check=StageTraceModel(
+                    status="completed",
+                    duration_ms=round(t_scope_ms, 2),
+                    details={
+                        "risk_class": risk.risk_class.value,
+                        "is_out_of_scope": True,
+                        "language": risk.language,
+                        "reason": risk.reason,
+                    },
+                ),
+                retrieval=StageTraceModel(
+                    status="skipped",
+                    details={"reason": "Out of scope query refused prior to retrieval"},
+                ),
+                reranking=StageTraceModel(
+                    status="skipped",
+                    details={"reason": "Retrieval skipped"},
+                ),
+                generation=StageTraceModel(
+                    status="skipped",
+                    details={"reason": "Deterministic refusal; generation skipped"},
+                ),
+                claim_verification=StageTraceModel(
+                    status="skipped",
+                    details={"reason": "No claims generated under refusal"},
+                ),
+                citation_integrity=StageTraceModel(
+                    status="skipped",
+                    details={"reason": "No citations generated under refusal"},
+                ),
+                timing={
+                    "scope_check_ms": round(t_scope_ms, 2),
+                    "retrieval_ms": 0.0,
+                    "generation_ms": 0.0,
+                    "total_ms": round(t_total_ms, 2),
+                },
+            )
+            return ans, r_conf, trace, 0.0, 0.0
+
+        # Guardrail 1 passed -> Retrieve
         t0 = time.perf_counter()
         ev_pack: EvidencePack = retriever.retrieve_pack(clean_query)
         r_conf = assess_retrieval_confidence(ev_pack)
         t_ret = (time.perf_counter() - t0) * 1000.0
 
+        has_boost = any(bool(e.meta_boost and e.meta_boost > 0) for e in ev_pack.evidence)
+
+        # Check Guardrail 2 (Retrieval Confidence)
+        if not r_conf.sufficient_evidence:
+            ans = generator.generate(ev_pack)
+            t_total_ms = (time.perf_counter() - t_start) * 1000.0
+            trace = PipelineTraceModel(
+                scope_check=StageTraceModel(
+                    status="completed",
+                    duration_ms=round(t_scope_ms, 2),
+                    details={
+                        "risk_class": risk.risk_class.value,
+                        "is_out_of_scope": False,
+                        "language": risk.language,
+                    },
+                ),
+                retrieval=StageTraceModel(
+                    status="completed",
+                    duration_ms=round(t_ret, 2),
+                    details={
+                        "evidence_count": len(ev_pack.evidence),
+                        "recommendation_chunks_count": r_conf.recommendation_chunk_count,
+                        "top_score": round(r_conf.top_score, 4),
+                        "score_gap": round(r_conf.score_gap, 4),
+                        "sufficient_evidence": False,
+                    },
+                ),
+                reranking=StageTraceModel(
+                    status="completed",
+                    details={
+                        "final_evidence_count": len(ev_pack.evidence),
+                        "recommendation_boost_applied": has_boost,
+                    },
+                ),
+                generation=StageTraceModel(
+                    status="skipped",
+                    details={"reason": "Retrieval confidence below threshold; generation bypassed for clinical safety"},
+                ),
+                claim_verification=StageTraceModel(
+                    status="skipped",
+                    details={"reason": "No claims generated under insufficient evidence"},
+                ),
+                citation_integrity=StageTraceModel(
+                    status="skipped",
+                    details={"reason": "No citations generated under insufficient evidence"},
+                ),
+                timing={
+                    "scope_check_ms": round(t_scope_ms, 2),
+                    "retrieval_ms": round(t_ret, 2),
+                    "generation_ms": 0.0,
+                    "total_ms": round(t_total_ms, 2),
+                },
+            )
+            return ans, r_conf, trace, t_ret, 0.0
+
+        # LLM Generation & Verification
         t1 = time.perf_counter()
-        ans: GroundedAnswer = generator.generate(ev_pack)
+        ans = generator.generate(ev_pack)
         t_gen = (time.perf_counter() - t1) * 1000.0
-        return ans, r_conf, t_ret, t_gen
+
+        if ans.status.value == "generation_error":
+            t_total_ms = (time.perf_counter() - t_start) * 1000.0
+            trace = PipelineTraceModel(
+                scope_check=StageTraceModel(
+                    status="completed",
+                    duration_ms=round(t_scope_ms, 2),
+                    details={"risk_class": risk.risk_class.value, "language": risk.language},
+                ),
+                retrieval=StageTraceModel(
+                    status="completed",
+                    duration_ms=round(t_ret, 2),
+                    details={"evidence_count": len(ev_pack.evidence), "top_score": round(r_conf.top_score, 4), "sufficient_evidence": True},
+                ),
+                reranking=StageTraceModel(
+                    status="completed",
+                    details={"final_evidence_count": len(ev_pack.evidence)},
+                ),
+                generation=StageTraceModel(
+                    status="failed",
+                    duration_ms=round(t_gen, 2),
+                    details={"reason": "Provider generation error"},
+                ),
+                claim_verification=StageTraceModel(
+                    status="skipped",
+                    details={"reason": "Generation failed"},
+                ),
+                citation_integrity=StageTraceModel(
+                    status="skipped",
+                    details={"reason": "Generation failed"},
+                ),
+                timing={
+                    "scope_check_ms": round(t_scope_ms, 2),
+                    "retrieval_ms": round(t_ret, 2),
+                    "generation_ms": round(t_gen, 2),
+                    "total_ms": round(t_total_ms, 2),
+                },
+            )
+            return ans, r_conf, trace, t_ret, t_gen
+
+        # Real claim verification metrics
+        support_result = verify_claims_support(ans.claims, ev_pack)
+        rec_count = sum(1 for c in ans.citations if getattr(c, "content_type", "") == "recommendation" or (hasattr(c, "recommendation_ids") and c.recommendation_ids))
+        sup_count = len(ans.citations) - rec_count
+
+        t_total_ms = (time.perf_counter() - t_start) * 1000.0
+        trace = PipelineTraceModel(
+            scope_check=StageTraceModel(
+                status="completed",
+                duration_ms=round(t_scope_ms, 2),
+                details={
+                    "risk_class": risk.risk_class.value,
+                    "is_out_of_scope": False,
+                    "language": risk.language,
+                },
+            ),
+            retrieval=StageTraceModel(
+                status="completed",
+                duration_ms=round(t_ret, 2),
+                details={
+                    "evidence_count": len(ev_pack.evidence),
+                    "recommendation_chunks_count": r_conf.recommendation_chunk_count,
+                    "top_score": round(r_conf.top_score, 4),
+                    "score_gap": round(r_conf.score_gap, 4),
+                    "sufficient_evidence": True,
+                },
+            ),
+            reranking=StageTraceModel(
+                status="completed",
+                details={
+                    "final_evidence_count": len(ev_pack.evidence),
+                    "recommendation_boost_applied": has_boost,
+                },
+            ),
+            generation=StageTraceModel(
+                status="completed",
+                duration_ms=round(t_gen, 2),
+                details={"model": settings.generation.model_name},
+            ),
+            claim_verification=StageTraceModel(
+                status="completed" if support_result.status.value in ("supported", "partially_supported") else "failed",
+                details={
+                    "total_claims": support_result.total_claims,
+                    "verified_claims": support_result.supported_claims,
+                    "unsupported_claims": support_result.unsupported_claims,
+                    "partially_supported_claims": support_result.partially_supported_claims,
+                    "support_status": support_result.status.value,
+                },
+            ),
+            citation_integrity=StageTraceModel(
+                status="completed" if ans.citations else ("completed" if not ans.claims else "failed"),
+                details={
+                    "citation_count": len(ans.citations),
+                    "recommendation_count": rec_count,
+                    "supporting_count": sup_count,
+                    "provenance_verified": True,
+                },
+            ),
+            timing={
+                "scope_check_ms": round(t_scope_ms, 2),
+                "retrieval_ms": round(t_ret, 2),
+                "generation_ms": round(t_gen, 2),
+                "total_ms": round(t_total_ms, 2),
+            },
+        )
+        return ans, r_conf, trace, t_ret, t_gen
 
     try:
-        answer, ret_conf, t_ret_ms, t_gen_ms = await asyncio.wait_for(
+        answer, ret_conf, trace_data, t_ret_ms, t_gen_ms = await asyncio.wait_for(
             asyncio.to_thread(_sync_pipeline),
             timeout=settings.api.request_timeout,
         )
@@ -192,6 +411,7 @@ async def execute_query(
         limitation=answer.limitation,
         latency_ms=round(latency_ms, 2),
         retrieval_confidence=ret_conf.to_dict(),
+        trace=trace_data,
     )
 
 

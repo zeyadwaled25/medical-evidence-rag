@@ -23,7 +23,6 @@ This report documents the final stability and reliability hardening pass for the
 | **Pytest Full Test Suite** | 100% Pass Rate | **86 / 86 PASSED** (0 failures, 20.98s) | **PASSED** |
 | **Smoke Test Suite (3 repetitions)** | 4/4 queries × 3 runs | **12 / 12 executions PASSED** (24.00s total) | **PASSED** |
 | **Day 4 Failure Preservation** | Maintain 47 alignment failure cases | Preserved & visible (no false positives) | **PASSED** |
-| **Docker Compose Configuration** | Valid container definitions & env resolution | Validated via `docker compose config` | **PASSED** |
 
 ---
 
@@ -81,13 +80,6 @@ This report documents the final stability and reliability hardening pass for the
   4. Updated sample query buttons with official benchmark questions (`Q05_EN`).
 
 ---
-
-### Problem 6: Docker Container Readiness & Configuration
-- **Resolution:**
-  1. Validated `Dockerfile.backend` (Python 3.11-slim, healthcheck on `/health`, single-worker production uvicorn).
-  2. Validated `Dockerfile.frontend` (multi-stage Next.js standalone build with non-root `nextjs` user).
-  3. Updated `docker-compose.yml` to automatically load `.env` parameters, enforce backend healthcheck dependency on frontend startup, and configure proper internal network routing.
-  4. Successfully verified compose schema via `docker compose config`.
 
 ---
 
@@ -196,7 +188,7 @@ The comprehensive pytest suite comprises **86 tests** covering:
 ### Local Development (Native)
 1. **Start Backend:**
    ```bash
-   python -m scripts.pipeline serve
+   uvicorn api.main:app --host 0.0.0.0 --port 8000
    ```
 2. **Start Frontend:**
    ```bash
@@ -205,21 +197,3 @@ The comprehensive pytest suite comprises **86 tests** covering:
    ```
 3. Open `http://localhost:3000` in your browser.
 
-### Containerized Deployment (Docker Compose)
-1. Ensure `.env` is configured with valid provider credentials.
-2. Build and start containers:
-   ```bash
-   docker compose build
-   docker compose up -d
-   ```
-3. Check container health:
-   ```bash
-   docker compose ps
-   curl http://localhost:8000/health
-   curl http://localhost:8000/ready
-   ```
-4. Access the web interface at `http://localhost:3000` and API at `http://localhost:8000/docs`.
-5. Shutdown:
-   ```bash
-   docker compose down
-   ```

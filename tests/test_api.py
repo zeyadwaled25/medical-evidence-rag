@@ -4,6 +4,7 @@ FastAPI Backend Integration & Unit Tests.
 
 from __future__ import annotations
 
+import json
 import pytest
 from fastapi.testclient import TestClient
 
@@ -128,3 +129,48 @@ def test_request_id_propagation(client: TestClient) -> None:
     data = response.json()
     assert data["request_id"] == custom_id
     assert response.headers.get("X-Request-ID") == custom_id
+
+
+def test_out_of_scope_trace_skips_downstream_stages(client: TestClient) -> None:
+    """Verify out-of-scope queries mark scope_check as completed and all downstream stages as skipped."""
+    response = client.post(
+        "/api/v1/query",
+        json={"query": "What antibiotic should be prescribed for bacterial pneumonia?"},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert "trace" in data and data["trace"] is not None
+    trace = data["trace"]
+
+    # Scope check completed
+    assert trace["scope_check"]["status"] == "completed"
+    assert trace["scope_check"]["details"]["is_out_of_scope"] is True
+
+    # Downstream stages explicitly skipped
+    assert trace["retrieval"]["status"] == "skipped"
+    assert trace["reranking"]["status"] == "skipped"
+    assert trace["generation"]["status"] == "skipped"
+    assert trace["claim_verification"]["status"] == "skipped"
+    assert trace["citation_integrity"]["status"] == "skipped"
+
+    # Timing present
+    assert "timing" in trace
+    assert "scope_check_ms" in trace["timing"]
+    assert "total_ms" in trace["timing"]
+
+
+def test_trace_contains_no_sensitive_leakage(client: TestClient) -> None:
+    """Verify trace metadata contains only safe metrics and never leaks secrets, prompts, or internal paths."""
+    response = client.post(
+        "/api/v1/query",
+        json={"query": "What antibiotic should be prescribed for bacterial pneumonia?"},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    trace_str = json.dumps(data.get("trace", {})).lower()
+
+    # Forbidden leak checks
+    forbidden_tokens = ["api_key", "sk-", "gsk_", "prompt", "system prompt", "instruction", "d:\\", "c:\\", "traceback"]
+    for token in forbidden_tokens:
+        assert token not in trace_str, f"Forbidden sensitive token '{token}' found in trace: {trace_str}"
+

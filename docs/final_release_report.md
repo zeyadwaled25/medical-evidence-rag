@@ -3,7 +3,7 @@
 **System Version:** `v1.0.0` (Final Submission Hardening)  
 **Target Domain:** Adult Primary Hypertension (NICE NG136 & WHO 2021)  
 **Status:** RELEASE CANDIDATE VERIFIED  
-**Date:** 2026-08-24  
+**Date:** 2026-09-03  
 
 ---
 

@@ -51,6 +51,26 @@ class ConfidenceModel(BaseModel):
     reason: str = Field(..., description="Explanation of confidence calibration factors.")
 
 
+class StageTraceModel(BaseModel):
+    """Observability trace model for an individual pipeline stage."""
+
+    status: str = Field(..., description="Stage status: 'pending', 'running', 'completed', 'skipped', or 'failed'")
+    duration_ms: Optional[float] = Field(default=None, description="Stage execution duration in milliseconds if measured")
+    details: Optional[dict[str, Any]] = Field(default=None, description="Safe stage-specific metrics")
+
+
+class PipelineTraceModel(BaseModel):
+    """End-to-end request-level observability trace."""
+
+    scope_check: StageTraceModel
+    retrieval: StageTraceModel
+    reranking: StageTraceModel
+    generation: StageTraceModel
+    claim_verification: StageTraceModel
+    citation_integrity: StageTraceModel
+    timing: dict[str, float] = Field(default_factory=dict, description="Measured execution durations in milliseconds")
+
+
 class QueryResponse(BaseModel):
     """Full structured grounded answer response."""
 
@@ -63,6 +83,7 @@ class QueryResponse(BaseModel):
     limitation: Optional[str] = None
     latency_ms: float = Field(..., description="Total end-to-end processing latency in milliseconds.")
     retrieval_confidence: Optional[dict[str, Any]] = None
+    trace: Optional[PipelineTraceModel] = None
 
 
 class EvidenceChunkModel(BaseModel):

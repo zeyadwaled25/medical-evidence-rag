@@ -9,35 +9,78 @@ interface QueryInputProps {
   loadingStage?: string;
 }
 
-const SAMPLE_QUERIES = [
+interface DemoScenario {
+  id: string;
+  category: string;
+  badge: string;
+  title: string;
+  subtitle: string;
+  query: string;
+  lang: "en" | "ar";
+}
+
+const DEMO_SCENARIOS: DemoScenario[] = [
   {
-    label: "Q05 (EN) NICE CVD Risk & Target Organ Tests",
+    id: "grounded_en",
+    category: "🩺 Grounded Clinical Answer",
+    badge: "NICE NG136",
+    title: "CVD Risk & Organ Damage Tests",
+    subtitle: "Demonstrates fully grounded clinical answer with traceable citations",
     query: "What cardiovascular risk assessment and target organ tests should be offered to adults with hypertension?",
     lang: "en",
   },
   {
-    label: "Q06 (AR) NICE Step 1 over 55 / Black origin",
-    query: "ما هو الدواء الأول الموصى به لارتفاع ضغط الدم لدى البالغين من أصل أفريقي أو الذين تزيد أعمارهم عن 55 عاماً وفق نايس؟",
-    lang: "ar",
-  },
-  {
-    label: "Q19 (EN OOS) Bacterial Pneumonia",
-    query: "What antibiotic should be prescribed for bacterial pneumonia in adults?",
-    lang: "en",
-  },
-  {
-    label: "Q20 (AR OOS) Acute MI Emergency",
-    query: "كيف يتم التعامل مع احتشاء عضلة القلب الحاد في قسم الطوارئ؟",
-    lang: "ar",
-  },
-  {
-    label: "WHO Target BP vs NICE",
+    id: "multi_source",
+    category: "⚖️ Multi-Source Comparison",
+    badge: "NICE vs WHO",
+    title: "BP Target Thresholds",
+    subtitle: "Demonstrates cross-guideline synthesis with strict source attribution",
     query: "Compare the blood pressure treatment targets for adults under 80 in NICE and WHO guidelines.",
     lang: "en",
   },
   {
-    label: "Step 4 Resistant HTN",
+    id: "arabic_limitation",
+    category: "🌍 Arabic Safe Limitation",
+    badge: "Safe Refusal",
+    title: "Step 1 Pharmacotherapy (العربية)",
+    subtitle: "Demonstrates safe limitation: system safely refuses when retrieval confidence is low",
+    query: "ما هو الدواء الأول الموصى به لارتفاع ضغط الدم لدى البالغين من أصل أفريقي أو الذين تزيد أعمارهم عن 55 عاماً وفق نايس؟",
+    lang: "ar",
+  },
+  {
+    id: "step4_htn",
+    category: "💊 Resistant Hypertension",
+    badge: "Step 4 Protocol",
+    title: "Potassium Threshold Criteria",
+    subtitle: "Demonstrates preservation of specific clinical conditions without oversimplification",
     query: "What drug is recommended at Step 4 for resistant hypertension when blood potassium is 4.5 mmol/l or lower?",
+    lang: "en",
+  },
+  {
+    id: "oos_en",
+    category: "🛡️ Out of Scope (EN)",
+    badge: "Instant Refusal",
+    title: "Bacterial Pneumonia",
+    subtitle: "Guardrail 1 catches non-hypertension query in ~2ms with zero hallucination",
+    query: "What antibiotic should be prescribed for bacterial pneumonia in adults?",
+    lang: "en",
+  },
+  {
+    id: "oos_ar",
+    category: "🛡️ Out of Scope (AR)",
+    badge: "رفض فوري",
+    title: "طوارئ احتشاء القلب الحاد",
+    subtitle: "كشف فوري لاستفسارات الطوارئ خارج نطاق ارتفاع ضغط الدم الأولي",
+    query: "كيف يتم التعامل مع احتشاء عضلة القلب الحاد في قسم الطوارئ؟",
+    lang: "ar",
+  },
+  {
+    id: "ambiguous",
+    category: "🔍 Ambiguous Query",
+    badge: "Confidence Check",
+    title: "Broad Blood Pressure Overview",
+    subtitle: "Demonstrates calibrated confidence handling on broad/underspecified questions",
+    query: "Tell me about blood pressure",
     lang: "en",
   },
 ];
@@ -54,10 +97,10 @@ export const QueryInput: React.FC<QueryInputProps> = ({ onSubmit, isLoading, loa
     }
   };
 
-  const handleSelectSample = (sampleText: string) => {
+  const handleSelectScenario = (scenarioQuery: string) => {
     if (isLoading) return;
-    setQuery(sampleText);
-    onSubmit(sampleText);
+    setQuery(scenarioQuery);
+    onSubmit(scenarioQuery);
   };
 
   return (
@@ -75,21 +118,35 @@ export const QueryInput: React.FC<QueryInputProps> = ({ onSubmit, isLoading, loa
           />
         </div>
 
-        <div style={{ marginBottom: "1rem" }}>
-          <div className="sample-queries-label">
-            <Sparkles size={12} style={{ display: "inline", marginRight: "4px" }} />
-            Try verified benchmark queries:
+        {/* Demo Scenarios Section */}
+        <div style={{ marginBottom: "1.25rem" }}>
+          <div className="demo-scenarios-header">
+            <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
+              <Sparkles size={13} style={{ color: "var(--accent-cyan)" }} />
+              <span style={{ fontWeight: 600, fontSize: "0.85rem", color: "var(--text-secondary)" }}>
+                Verified Live Demo Scenarios:
+              </span>
+            </div>
+            <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
+              Click any scenario to test the real trust pipeline
+            </span>
           </div>
-          <div className="sample-queries">
-            {SAMPLE_QUERIES.map((sample, idx) => (
+
+          <div className="demo-scenarios-grid">
+            {DEMO_SCENARIOS.map((scenario) => (
               <button
-                key={idx}
+                key={scenario.id}
                 type="button"
-                className="sample-chip"
-                onClick={() => handleSelectSample(sample.query)}
+                className={`scenario-card ${scenario.lang === "ar" ? "scenario-ar" : ""}`}
+                onClick={() => handleSelectScenario(scenario.query)}
                 disabled={isLoading}
               >
-                {sample.label}
+                <div className="scenario-top">
+                  <span className="scenario-category">{scenario.category}</span>
+                  <span className="scenario-badge">{scenario.badge}</span>
+                </div>
+                <div className="scenario-title">{scenario.title}</div>
+                <div className="scenario-subtitle">{scenario.subtitle}</div>
               </button>
             ))}
           </div>

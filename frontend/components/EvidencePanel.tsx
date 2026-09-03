@@ -19,12 +19,32 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
   const [expandedChunks, setExpandedChunks] = useState<Record<string, boolean>>({});
   const [chunkDetails, setChunkDetails] = useState<Record<string, EvidenceChunk>>({});
   const [loadingChunks, setLoadingChunks] = useState<Record<string, boolean>>({});
+  const [activeHighlightId, setActiveHighlightId] = useState<string | null>(null);
 
-  // Auto-expand and fetch if selected from claim
+  // Auto-expand and fetch if selected from claim, and pulse highlight
   useEffect(() => {
     if (selectedEvidenceId) {
       setExpandedChunks((prev) => ({ ...prev, [selectedEvidenceId]: true }));
       fetchChunk(selectedEvidenceId);
+      setActiveHighlightId(selectedEvidenceId);
+
+      // Smooth scroll into view
+      const scrollTimer = setTimeout(() => {
+        const el = document.getElementById(`evidence-${selectedEvidenceId}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 50);
+
+      // Remove temporary highlight after 3.5 seconds
+      const fadeTimer = setTimeout(() => {
+        setActiveHighlightId((prev) => (prev === selectedEvidenceId ? null : prev));
+      }, 3500);
+
+      return () => {
+        clearTimeout(scrollTimer);
+        clearTimeout(fadeTimer);
+      };
     }
   }, [selectedEvidenceId]);
 
@@ -96,7 +116,7 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
             <div
               key={eid}
               id={`evidence-${eid}`}
-              className={`evidence-card ${isSelected ? "active-highlight" : ""}`}
+              className={`evidence-card ${activeHighlightId === eid ? "active-highlight" : ""}`}
             >
               <div className="evidence-meta">
                 <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>

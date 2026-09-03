@@ -37,6 +37,24 @@ export interface Confidence {
   reason: string;
 }
 
+export type StageStatus = "pending" | "running" | "completed" | "skipped" | "failed";
+
+export interface StageTrace {
+  status: StageStatus;
+  duration_ms?: number | null;
+  details?: Record<string, any> | null;
+}
+
+export interface PipelineTrace {
+  scope_check: StageTrace;
+  retrieval: StageTrace;
+  reranking: StageTrace;
+  generation: StageTrace;
+  claim_verification: StageTrace;
+  citation_integrity: StageTrace;
+  timing: Record<string, number>;
+}
+
 export interface QueryResponse {
   request_id: string;
   status: AnswerStatus;
@@ -56,6 +74,7 @@ export interface QueryResponse {
     sufficient_evidence: boolean;
     reason: string;
   } | null;
+  trace?: PipelineTrace | null;
 }
 
 export interface EvidenceChunk {
